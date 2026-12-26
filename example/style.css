@@ -1,0 +1,77 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: var(--body)/var(--normal) var(--sans);
+}
+.wrap {
+  width: min(var(--max), 100% - 2 * max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right)));
+  margin-inline: auto;
+}
+header { background: var(--surface); border-bottom: 1px solid var(--line) }
+header .wrap, .intro, strong, a, label {
+  display: flex; align-items: center; gap: var(--s2);
+}
+header .wrap, .intro { justify-content: space-between; flex-wrap: wrap }
+header .wrap { min-height: var(--bar); padding-block: var(--s3) }
+strong { font-size: var(--heading); letter-spacing: -.04em }
+strong svg { width: var(--s8) }
+svg:not(strong svg) {
+  width: var(--icon); flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+a, label {
+  min-height: var(--control); padding-inline: var(--s4);
+  border-radius: var(--radius-sm); font-size: var(--small);
+}
+a { background: var(--brand); text-decoration: none; color: var(--surface); font-weight: 600 }
+a:hover { background: var(--hover) }
+main { padding-block: var(--s10) var(--s16) }
+.intro { align-items: end; gap: var(--s4) }
+h1, h2, p { margin: 0 }
+h1, h2 { line-height: var(--tight) }
+h1 { font-size: var(--title) }
+p { margin-top: var(--s2); color: var(--muted) }
+label {
+  background: var(--surface); border: 1px solid var(--muted);
+  color: var(--muted); width: 100%;
+}
+@media (min-width: 640px) { label { width: 18rem; max-width: 100% } }
+input { font: inherit; color: var(--ink); border: none; outline: none; width: 100%; min-width: 0 }
+input::placeholder { color: var(--muted) }
+label:focus-within, button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--brand); outline-offset: var(--s1);
+}
+section, #empty { margin-top: var(--s8) }
+h2 { font-size: var(--heading); margin-bottom: var(--s4) }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gutter);
+}
+button {
+  display: flex; flex-direction: column; padding: 0;
+  grid-column: span var(--span); min-width: 0; overflow-wrap: anywhere;
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+button:hover { border-color: var(--brand); box-shadow: var(--lift) }
+.sample {
+  width: 100%; height: var(--swatch); border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.details {
+  display: grid; gap: var(--s1); width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: min(var(--gutter), var(--s4)); align-items: center;
+}
+.details svg { grid-area: 1 / 2; color: var(--muted) }
+button:hover svg { color: var(--brand) }
+code, small { grid-column: 1 / -1; font: var(--code)/var(--normal) var(--mono); color: var(--muted) }
+output:not(:empty) {
+  position: fixed; bottom: var(--s6); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 90%; padding: var(--s3) var(--s4);
+  border-radius: var(--radius-sm); background: var(--ink); color: var(--surface);
+}

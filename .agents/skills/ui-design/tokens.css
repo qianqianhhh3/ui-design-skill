@@ -1,0 +1,67 @@
+:root {
+  --brand: #3455DB;
+  --hover: #243EAE;
+  --accent: #8555DA;
+  --tint: #E9EEFF;
+  --success: #11876B;
+  --warning: #F5A623;
+  --danger: #DF4058;
+  --info: #2297D8;
+  --ink: #17213A;
+  --muted: #556079;
+  --line: #DCE1EC;
+  --subtle: #78849D;
+  --outline: #ACB6CB;
+  --panel: #EEF1F7;
+  --canvas: #F6F8FC;
+  --surface: #FFFFFF;
+  --sans: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --title: 1.75rem;
+  --heading: 1.25rem;
+  --body: 1rem;
+  --small: .875rem;
+  --code: .8125rem;
+  --tight: 1.25;
+  --normal: 1.5;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --s16: 64px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --round: 999px;
+  --shadow: 0 2px 4px #17213A08;
+  --lift: 0 6px 20px #17213A14;
+  --control: 44px;
+  --icon: 20px;
+  --bar: 72px;
+  --swatch: 96px;
+  --max: 1160px;
+  --cols: 4;
+  --span: 2;
+  --gutter: var(--s3);
+  --edge: var(--s4);
+}
+@media (min-width: 640px) {
+  :root {
+    --cols: 8;
+    --edge: var(--s6);
+    --gutter: var(--s4);
+    --title: 2.25rem;
+    --swatch: 120px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --cols: 12;
+    --span: 3;
+    --edge: var(--s10);
+    --gutter: var(--s6);
+  }
+}
