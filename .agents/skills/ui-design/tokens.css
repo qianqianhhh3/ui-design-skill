@@ -34,17 +34,26 @@
   --s12: 48px;
   --s16: 64px;
   --radius-sm: 10px;
-  --radius: 16px;
+  --radius: 28px;
   --round: 999px;
   --shadow: 0 2px 4px #17213A08;
   --lift: 0 6px 20px #17213A14;
-  --control: 44px;
+  --control: 48px;
   --icon: 20px;
   --bar: 72px;
-  --swatch: 96px;
-  --max: 1160px;
+  --row: 76px;
+  --slot: 36px;
+  --join: 6px;
+  --pressed: 14px;
+  --face: min(100%, 248px);
+  --digits: clamp(2.25rem, 13vw, 3.5rem);
+  --lobes: 12;
+  --morph: 320ms;
+  --snap: 150ms;
+  --pad: var(--s4);
+  --max: 1080px;
   --cols: 4;
-  --span: 2;
+  --span: 4;
   --gutter: var(--s3);
   --edge: var(--s4);
 }
@@ -54,14 +63,22 @@
     --edge: var(--s6);
     --gutter: var(--s4);
     --title: 2.25rem;
-    --swatch: 120px;
+    --face: min(100%, 288px);
+    --digits: clamp(2.5rem, 7vw, 4rem);
+    --pad: var(--s6);
   }
 }
 @media (min-width: 1024px) {
   :root {
     --cols: 12;
-    --span: 3;
+    --span: 7;
+    --pad: var(--s8);
+    --face: min(100%, 336px);
+    --digits: 4.5rem;
     --edge: var(--s10);
     --gutter: var(--s6);
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --morph: 0ms; --snap: 0ms; }
 }

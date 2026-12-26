@@ -34,38 +34,84 @@ GEOMETRY = """() => {
 }"""
 
 
-def test_example(page, width, errors):
-    cards = page.locator('button')
-    boxes = cards.evaluate_all('els => els.map(e => e.getBoundingClientRect().toJSON())')
-    columns = 4 if width >= 640 else 2
-    if len(boxes) != 16 or sum(b['top'] == boxes[0]['top'] for b in boxes) != columns:
-        errors.append('unexpected card count or column count')
-    for i, box in enumerate(boxes):
-        if min(box['height'], box['width']) < 44:
-            errors.append('small target')
-        for other in boxes[:i]:
-            if (box['left'] < other['right'] and other['left'] < box['right']
-                    and box['top'] < other['bottom'] and other['top'] < box['bottom']):
-                errors.append('overlapping cards')
-    search = page.get_by_role('searchbox')
-    search.focus()
+def test_example(page, width, errors, out, name):
+    def check(ok, message):
+        if not ok:
+            errors.append(message)
+
+    def boxes(css):
+        return page.locator(css).evaluate_all('els => els.map(e => e.getBoundingClientRect().toJSON())')
+
+    def capture(state):
+        errors.extend(page.evaluate(GEOMETRY))
+        if name:
+            page.screenshot(path=out / f'{name}-{state}.png', full_page=True, animations='disabled')
+
+    main, aside = boxes('section, aside')
+    check(aside['top'] >= main['bottom'] if width < 640 else
+          aside['top'] == main['top'] and aside['left'] >= main['right'], 'pane alignment')
+    for selector in ['.slot', '.text', '.tick']:
+        check(len({b['left'] for b in boxes(selector)}) == 1, selector + ' alignment')
+    for rect in boxes('button, summary'):
+        check(min(rect['width'], rect['height']) >= 48, 'small hit area')
+    check(page.locator('.list button').nth(1).evaluate("""el =>
+        Math.abs(parseFloat(getComputedStyle(el,'::before').left) -
+        el.querySelector('.text').offsetLeft) < 1"""), 'separator alignment')
+
+    timer = page.locator('#timer')
+    face = page.locator('polygon')
+    initial = face.get_attribute('points')
+    # Clicking a task may scroll the page. Compare document coordinates.
+    def timer_bounds():
+        return timer.evaluate('''el => {
+            const r = el.getBoundingClientRect();
+            return [r.left + scrollX, r.top + scrollY, r.width, r.height];
+        }''')
+
+    bounds = timer_bounds()
     page.keyboard.press('Tab')
-    if not cards.first.evaluate("el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'"):
-        errors.append('missing keyboard focus')
-    search.fill('无匹配')
-    if not page.locator('#empty').is_visible():
-        errors.append('empty state missing')
-    search.fill('#3455db')
-    if cards.count() != 1 or cards.first.locator('code').inner_text() != '--brand':
-        errors.append('search mismatch')
-    cards.first.click()
-    page.wait_for_function("document.querySelector('output').textContent.includes('var(--brand)')")
-    if page.evaluate("navigator.clipboard.readText()") != 'var(--brand)':
-        errors.append('clipboard mismatch')
-    with page.expect_download() as download:
-        page.get_by_role('link').click()
-    if download.value.path().read_bytes() != (HERE / 'tokens.css').read_bytes():
-        errors.append('download mismatch')
+    check(timer.evaluate("el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'"),
+          'missing keyboard focus')
+    page.locator('.list button').nth(1).click()
+    check(page.locator('#task').inner_text() == '绘制首页草图', 'task selection')
+    before = boxes('.options button')
+    option = page.locator('[data-min="15"]')
+    option.hover()
+    page.mouse.down()
+    page.wait_for_timeout(180)
+    check(before == boxes('.options button'), 'pressed group shifted')
+    check(option.evaluate("el => getComputedStyle(el).borderTopLeftRadius") == '14px', 'pressed shape')
+    page.mouse.up()
+    page.wait_for_timeout(180)
+    check(before == boxes('.options button'), 'selected group shifted')
+    check(page.locator('.options [aria-pressed=true]').count() == 1 and
+          page.locator('#digits').inner_text() == '15:00', 'duration selection')
+    timer.click()
+    page.mouse.move(0, 0)
+    page.wait_for_timeout(400)
+    check(face.get_attribute('points') != initial and timer_bounds() == bounds, 'unstable shape morph')
+    check(option.is_disabled() and timer.get_attribute('aria-label') == '暂停专注', 'running state')
+    capture('running')
+    page.set_viewport_size(dict(width=768 if width < 640 else 390, height=844))
+    check(page.locator('#task').inner_text() == '绘制首页草图' and
+          timer.get_attribute('aria-label') == '暂停专注', 'resize lost state')
+    page.set_viewport_size(dict(width=width, height=SIZES[width][0]))
+    page.wait_for_function("document.querySelector('#digits').textContent !== '15:00'")
+    timer.press('Space')
+    check(timer.get_attribute('aria-label') == '继续专注', 'keyboard pause')
+    page.emulate_media(reduced_motion='reduce')
+    timer.click()
+    timer.click()
+    check(face.get_attribute('points') == initial, 'reduced motion')
+    page.locator('#reset').click()
+    check(page.locator('#digits').inner_text() == '15:00' and option.is_enabled(), 'reset')
+    page.locator('summary').click()
+    check(page.locator('details p').is_visible(), 'disclosure')
+    page.evaluate("""() => {
+        document.querySelector('.text b').textContent = '这是一个需要自动换行的长任务标题';
+        document.documentElement.style.fontSize = '125%';
+    }""")
+    errors.extend(page.evaluate(GEOMETRY))
 
 
 def main():
@@ -89,8 +135,7 @@ def main():
         for width, (height, name) in SIZES.items():
             errors = []
             report[width] = errors
-            page = browser.new_page(viewport=dict(width=width, height=height),
-                                    permissions=[] if args.url else ['clipboard-write', 'clipboard-read'])
+            page = browser.new_page(viewport=dict(width=width, height=height))
             page.set_default_timeout(5000)
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
@@ -105,7 +150,7 @@ def main():
                     page.screenshot(path=args.out / f'{name or width}.png', full_page=True,
                                     animations='disabled')
                 if not args.url:
-                    test_example(page, width, errors)
+                    test_example(page, width, errors, args.out, name)
             except Error as exc:
                 errors.append(str(exc))
             finally:

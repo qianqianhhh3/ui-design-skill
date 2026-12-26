@@ -1,30 +1,35 @@
-# UI Design Skill
+# UI Design Skill · 从排列到交互
 
-用 Codex 把页面设计、开发、浏览器截图、视觉审查和修复复测串起来。仓库自带一个可运行的原生 Web 示例 **Prism 色彩令牌目录**。
+这个 Codex Skill 把界面规范落实到控件行为和布局。设计时先确定用户要做的事、内容的阅读顺序与操作位置，再定义控件形状和各状态，最后用真实页面验证。
 
-[技能指令](.agents/skills/ui-design/SKILL.md) · [设计规范与四套官方资料对照](.agents/skills/ui-design/DESIGN.md) · [CSS 令牌](.agents/skills/ui-design/tokens.css) · [示例源码](example/)
+[设计规则与官方出处](.agents/skills/ui-design/DESIGN.md) · [Skill](.agents/skills/ui-design/SKILL.md) · [设计令牌](.agents/skills/ui-design/tokens.css) · [示例源码](example/)
 
-![Prism 色彩令牌目录桌面截图](docs/desktop.png)
+## 示例 · 一刻专注时钟
 
-## 在 Codex 中使用
+|准备专注|切换任务、选 15 分钟并开始|
+|---|---|
+|![准备](docs/desktop.png)|![运行](docs/desktop-running.png)|
 
-在仓库中打开 Codex，项目级技能位于 `.agents/skills/ui-design/`。根目录 AGENTS.md 规定每次页面变更都要读取规范并进行三端审查。迁移时复制整个技能目录，把 AGENTS.md 中的流程合并到目标项目，并按实际产品更新项目 DESIGN.md。根目录的 DESIGN.md 和 SKILL.md 是链接，若系统不支持符号链接，请直接读取技能目录中的文件。
+- **M3 Expressive 形状**。点击花瓣形时钟，轮廓变成圆角方形，播放图标变为暂停。文字和命中框保持稳定。开启减少动效后直接切换。这是原生 Web 自绘示例。
+- **连接式按钮组**。时长互斥。按住选项只改变该项轮廓，松手后选中项变成带勾的胶囊。运行或暂停时锁定时长和任务，重置后解锁。
+- **Apple HIG 排列**。主任务在前，参考清单在后。行首图标、正文和尾部勾号各自对齐，行间分隔线从文字起点开始。整行可选，使用说明按需展开。
+- **响应式布局**。平板和桌面并排显示计时与任务，手机将任务移到下方。跨断点保留当前任务和计时状态。间距与列网格参考 Fluent 2 和 Carbon。
 
-可以在本仓库输入以下示例指令。
+[平板准备](docs/tablet.png) · [平板运行](docs/tablet-running.png) · [手机准备](docs/mobile.png) · [手机运行](docs/mobile-running.png)
 
-> $ui-design 请给 example/index.html 增加按品牌色、状态色和中性色筛选的功能。筛选与搜索可叠加，提供清空按钮。先读取设计规范并保存基线，再开发。实际测试键盘操作和无结果状态，检查三端截图，修复发现的问题并复测。
+在仓库根目录执行 `python -m http.server 3000 --bind 127.0.0.1`，打开 [本地示例](http://127.0.0.1:3000/example/)。示例使用内置任务，刷新后恢复初始状态。
 
-## 运行现有示例
+## 调用 Skill
 
-在仓库根目录运行以下命令，然后打开 [本地示例](http://127.0.0.1:3000/example/)。搜索「品牌主色」或 `#3455db`，点击卡片复制 `var(--brand)`。右上角可下载完整令牌样式表。
+项目级技能位于 `.agents/skills/ui-design/`。迁移时复制整个目录，把 AGENTS.md 中的流程合并到目标项目，并按真实用户和技术栈完善项目 DESIGN.md。根目录的 DESIGN.md 和 SKILL.md 是符号链接，不支持链接时直接读取技能目录内的文件。
 
-```sh
-python -m http.server 3000 --bind 127.0.0.1
-```
+示例指令
 
-## 自动检查和人工审图
+> $ui-design 为专注时钟增加一组休息时长。先读规范，说明选项与开始按钮的区别，画出任务行的对齐关系。按住时相邻选项不要移动。检查小屏长标题、键盘焦点和减少动效，截图并修复后复测。
 
-需要 Python 3.10+。检查器优先使用系统 chromium，否则使用 Playwright 安装的浏览器。
+## 验证
+
+在 Python 3.10+ 环境运行以下命令。优先使用系统 chromium，也可安装 Playwright 的浏览器。
 
 ```sh
 python -m pip install playwright
@@ -32,18 +37,12 @@ python -m playwright install chromium
 python .agents/skills/ui-design/check.py
 ```
 
-默认自动启动临时本地服务，检查示例的列数、卡片重叠、命中区、溢出、键盘焦点、空态、搜索、剪贴板与下载内容。检查其他运行中的页面时可用以下命令。
+内置测试自动启动临时服务。在 320、390、639、640、768、1023、1024、1440 CSS px 测量窗格位置、列表列线和分隔线、点击区以及按压前后的位置。实际操作选任务、选时长、计时、暂停、重置和展开说明，并检查跨断点状态、减少动效和放大字号。[检查记录](docs/report.json) 中空数组表示未检出错误。
+
+其他项目可传入页面地址和就绪选择器。
 
 ```sh
-python .agents/skills/ui-design/check.py http://127.0.0.1:3000/example/ --ready '.sample' --out review/colors
+python .agents/skills/ui-design/check.py http://127.0.0.1:3000/example/ --ready '#timer' --out review/clock
 ```
 
-传入 URL 时只做通用几何、加载和错误检查，业务交互需要另加用例。失败时退出码非零。查看输出目录中的 report.json 和三张 PNG。脚本负责检测，Codex 按 Skill 读图、改源码和重跑。此流程需要在使用技能的会话中执行。
-
-## 实测记录
-
-Chromium 视口宽度为 320、390、639、640、768、1023、1024、1440 CSS px。[自动检查结果](docs/report.json) 中空数组表示该宽度未检出错误。
-
-首轮平板截图中，每组四张色卡的最后一张单独占一行。将平板栅格从 6 列调为 8 列，每卡仍跨 2 列，并补齐图标、描边与分区色。复测后平板每行四张，手机每行两张。
-
-[平板修复前](docs/tablet-before.png) · [平板修复后](docs/tablet.png) · [手机](docs/mobile.png) · [桌面](docs/desktop.png)
+传入 URL 时执行通用几何、加载和控制台检查，项目特有的操作需要补充用例。脚本输出截图与 JSON，失败时退出码非零。Codex 按 Skill 逐张审图，修复源码后重跑。脚本自身不会改写业务代码。

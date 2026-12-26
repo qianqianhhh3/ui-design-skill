@@ -2,44 +2,39 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>色彩令牌 · Prism</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>专注时钟 · 一刻</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../.agents/skills/ui-design/tokens.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <strong><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--accent)" d="M1 27 15 3 22 15 15 27Z"/><path fill="var(--brand)" d="M15 3 31 27H15L8 15Z"/><path fill="var(--info)" d="M15 27 22 15 31 27Z"/></svg>Prism</strong>
-      <a download href="../.agents/skills/ui-design/tokens.css">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 CSS
-      </a>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="intro">
-      <div>
-        <h1>色彩令牌</h1>
-        <p>点击色卡，复制 CSS 变量引用。</p>
+  <header><strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0Q31 0 23 9Q32 1 32 16Q32 31 23 23Q31 32 16 32Q1 32 9 23Q0 31 0 16Q0 1 9 9Q1 0 16 0"/></svg>一刻</strong></header>
+  <main>
+    <h1>专注时钟</h1>
+    <section aria-label="计时器">
+      <div class="current"><span id="status" role="status">准备专注</span><h2 id="task"></h2></div>
+      <button id="timer" aria-label="开始专注">
+        <svg class="face" viewBox="-100 -100 200 200" aria-hidden="true"><polygon/></svg>
+        <span role="timer" id="digits">25:00</span>
+        <span class="action"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg><span id="verb">开始专注</span></span>
+      </button>
+      <div class="options" role="group" aria-label="专注时长">
+        <button aria-pressed="false" data-min="15">15 分钟</button>
+        <button aria-pressed="true" data-min="25">25 分钟</button>
+        <button aria-pressed="false" data-min="45">45 分钟</button>
       </div>
-      <label>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input type="search" aria-label="搜索色彩" placeholder="搜索名称、变量或色值">
-      </label>
-    </div>
-    <div id="palette"></div>
-    <p id="empty" hidden>没有匹配的颜色，请尝试其他关键词。</p>
+      <button id="reset" disabled>重置计时</button>
+    </section>
+    <aside>
+      <h2>今日任务</h2>
+      <div class="list" role="group" aria-label="选择任务"></div>
+      <details>
+        <summary>使用说明</summary>
+        <p>点选任务和时长，再点击时钟开始或暂停。重置后可以更换任务或时长。刷新页面会清除计时进度。</p>
+      </details>
+    </aside>
   </main>
-  <output aria-live="polite"></output>
-  <template>
-    <button>
-      <span class="sample"></span>
-      <span class="details"><b></b><code></code><small></small>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
-      </span>
-    </button>
-  </template>
 </body>
 </html>
