@@ -4,7 +4,22 @@
 
 [设计规则与官方出处](.agents/skills/ui-design/DESIGN.md) · [Skill](.agents/skills/ui-design/SKILL.md) · [设计令牌](.agents/skills/ui-design/tokens.css) · [示例源码](example/)
 
+## 使用 Skill
+
+把 [.agents/skills/ui-design](.agents/skills/ui-design/) 整个目录复制到目标仓库的同名位置。保留目标项目已有的设计约束，在其 AGENTS.md 中加入以下约定。无需复制 example 或 docs。
+
+> 修改界面前先读取项目设计规范和 ui-design Skill，并按目标技术栈选用平台组件。完成后运行项目测试，在目标设备或浏览器渲染，检查不同窗口尺寸和交互状态，发现问题修复后重测。
+
+示例指令
+
+> $ui-design 审查设置页。按 Apple 的分组列表规则对齐图标、正文、分隔线和尾部开关。分组外框用 G² 连续圆角，保留开关的原生形状。检查大字号、按下反馈和键盘焦点，提供实测截图。
+
+[连续圆角指南](.agents/skills/ui-design/references/continuous-corners.md) 说明 SwiftUI、UIKit、Mochi Compose 和 Web 的实现选择。Web 参考模块改编自 [Kyant0/Capsule](https://github.com/Kyant0/Capsule) 的 G² 曲线参数，附 [Apache-2.0 许可](.agents/skills/ui-design/assets/LICENSE-Capsule.txt)。它适用于四角等半径的矩形。几何检查覆盖 30 组样本。Apple 和 Compose 路径仅提供接入指南。
+
 ## 示例 · 一刻专注时钟
+
+点击右上角 **圆角对照**，可在同一半径下切换 G¹ 和 G²。圆点标出从直边开始过渡的位置。观察面板与列表图标底板，计时器保留自身形状。[查看对照截图](docs/tablet-corners.png)
+
 
 |准备专注|切换任务、选 15 分钟并开始|
 |---|---|
@@ -19,25 +34,18 @@
 
 在仓库根目录执行 `python -m http.server 3000 --bind 127.0.0.1`，打开 [本地示例](http://127.0.0.1:3000/example/)。示例使用内置任务，刷新后恢复初始状态。
 
-## 调用 Skill
-
-项目级技能位于 `.agents/skills/ui-design/`。迁移时复制整个目录，把 AGENTS.md 中的流程合并到目标项目，并按真实用户和技术栈完善项目 DESIGN.md。根目录的 DESIGN.md 和 SKILL.md 是符号链接，不支持链接时直接读取技能目录内的文件。
-
-示例指令
-
-> $ui-design 为专注时钟增加一组休息时长。先读规范，说明选项与开始按钮的区别，画出任务行的对齐关系。按住时相邻选项不要移动。检查小屏长标题、键盘焦点和减少动效，截图并修复后复测。
-
 ## 验证
 
-在 Python 3.10+ 环境运行以下命令。优先使用系统 chromium，也可安装 Playwright 的浏览器。
+在有 Node.js 18+ 和 Python 3.10+ 的环境运行以下命令。优先使用系统 chromium，也可安装 Playwright 的浏览器。
 
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
-python .agents/skills/ui-design/check.py
+node .agents/skills/ui-design/check-corners.mjs
+python example/verify.py
 ```
 
-内置测试自动启动临时服务。在 320、390、639、640、768、1023、1024、1440 CSS px 测量窗格位置、列表列线和分隔线、点击区以及按压前后的位置。实际操作选任务、选时长、计时、暂停、重置和展开说明，并检查跨断点状态、减少动效和放大字号。[检查记录](docs/report.json) 中空数组表示未检出错误。
+示例测试自动启动临时服务。切换圆角并验证调整窗口后路径会更新。在 320、390、639、640、768、1023、1024、1440 CSS px 测量窗格位置、列表列线和分隔线、点击区以及按压前后的位置。实际操作选任务、选时长、计时、暂停、重置和展开说明，并检查跨断点状态、减少动效和放大字号。[检查记录](docs/report.json) 中空数组表示未检出错误。
 
 其他项目可传入页面地址和就绪选择器。
 

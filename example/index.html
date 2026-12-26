@@ -8,9 +8,33 @@
   <link rel="stylesheet" href="../.agents/skills/ui-design/tokens.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
+  <script type="module" src="corners.mjs"></script>
 </head>
 <body>
-  <header><strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0Q31 0 23 9Q32 1 32 16Q32 31 23 23Q31 32 16 32Q1 32 9 23Q0 31 0 16Q0 1 9 9Q1 0 16 0"/></svg>一刻</strong></header>
+  <header><strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0Q31 0 23 9Q32 1 32 16Q32 31 23 23Q31 32 16 32Q1 32 9 23Q0 31 0 16Q0 1 9 9Q1 0 16 0"/></svg>一刻</strong>
+    <button id="compare" aria-expanded="false" aria-controls="profiles">圆角对照</button>
+  </header>
+  <div id="profiles" hidden>
+    <h2>同一半径，两种转角</h2>
+    <p>圆点标出直边开始弯曲的位置。点选轮廓，比较下方面板和图标的变化。</p>
+    <div role="group" aria-label="面板圆角">
+      <button aria-pressed="false" data-profile="g1">
+        <svg viewBox="-12 -12 132 88" aria-hidden="true">
+          <path class="guide" d="M0 70V0H120"/>
+          <path d="M0 76V42A42 42 0 0 1 42 0H120V76Z"/>
+          <circle cx="42" cy="0" r="2.6"/>
+        </svg>
+        G¹ 普通圆角
+      </button>
+      <button aria-pressed="true" data-profile="g2">
+        <svg viewBox="-12 -12 132 88" aria-hidden="true">
+          <path class="guide" d="M0 70V0H120"/>
+          <path id="zoom"/><circle id="join" cy="0" r="2.6"/>
+        </svg>
+        G² 连续圆角
+      </button>
+    </div>
+  </div>
   <main>
     <h1>专注时钟</h1>
     <section aria-label="计时器">

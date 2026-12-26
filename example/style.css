@@ -17,11 +17,11 @@ main {
 }
 section, aside { border-radius: var(--radius); padding: var(--pad); min-width: 0 }
 section {
-  grid-column: span var(--span); background: var(--tint);
+  grid-column: span var(--span); --paint: var(--tint);
   display: grid; justify-items: center; gap: var(--s2); text-align: center;
   grid-template-columns: minmax(0, 1fr); padding-bottom: var(--s3);
 }
-aside { grid-column: span max(4, var(--cols) - var(--span)); background: var(--surface); box-shadow: var(--shadow) }
+aside { grid-column: span max(4, var(--cols) - var(--span)); --paint: var(--surface); filter: drop-shadow(var(--shadow)) }
 .current { display: grid; gap: var(--s1) }
 #status, small, p { color: var(--muted); font-size: var(--small) }
 button, summary {
@@ -68,9 +68,9 @@ button:disabled { cursor: default }
   content: ''; position: absolute; inset-inline: calc(var(--slot) + var(--s3)) 0;
   top: 0; border-top: 1px solid var(--line);
 }
-.slot { display: grid; place-items: center; background: var(--panel); border-radius: var(--radius-sm); aspect-ratio: 1 }
+.slot { display: grid; place-items: center; --paint: var(--panel); border-radius: var(--radius-sm); aspect-ratio: 1 }
 .slot svg { width: var(--icon); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round }
-.list button:enabled:hover .slot, [aria-pressed=true] .slot { background: var(--tint) }
+.list button:enabled:hover .slot, [aria-pressed=true] .slot { --paint: var(--tint) }
 .list [aria-pressed=true], summary { color: var(--brand) }
 .tick { display: grid; place-items: center }
 [aria-pressed=true] .tick::after { content: ""; width: 6px; height: 12px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) }
@@ -78,3 +78,29 @@ button:disabled { cursor: default }
 .list button:disabled:not([aria-pressed=true]) { color: var(--muted) }
 summary { line-height: var(--control); font-size: var(--small) }
 p { margin: 0 }
+
+/* Clip only the painted background, preserving focus rings and touch targets. */
+:is(section, aside, .slot) { position: relative; isolation: isolate }
+:is(section, aside, .slot)::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--paint); border-radius: inherit; z-index: -1;
+}
+body:not(.circular) [data-g2]::before {
+  border-radius: 0; clip-path: var(--g2-path);
+}
+#compare {
+  margin-inline-start: auto; padding-inline: var(--s4); color: var(--brand);
+  background: var(--tint); border-radius: var(--round); font-size: var(--small);
+}
+#profiles { padding-block: var(--s6); border-bottom: 1px solid var(--line) }
+#profiles p { margin-block: var(--s2) var(--s4) }
+#profiles [role=group] { display: flex; gap: var(--gutter); max-width: 38rem }
+#profiles button {
+  flex: 1; padding: var(--s3); border-radius: var(--radius);
+  background: var(--surface); border: 2px solid var(--line); font-size: var(--small);
+}
+#profiles svg { display: block; width: 100%; margin-bottom: var(--s2); fill: var(--tint); stroke: var(--brand); stroke-width: 1.25 }
+#profiles .guide { stroke: var(--muted); stroke-width: .65; stroke-dasharray: 2 2; fill: none }
+#profiles [aria-pressed=true] { border-color: var(--brand); color: var(--brand); font-weight: bold }
+#profiles [aria-pressed=true]::after { content: " ✓" }
+#profiles circle { fill: var(--brand); stroke: var(--surface); stroke-width: .75 }
